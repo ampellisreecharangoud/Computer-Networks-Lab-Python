@@ -4,201 +4,241 @@
 ![TCP](https://img.shields.io/badge/Protocol-TCP-2563EB)
 ![UDP](https://img.shields.io/badge/Protocol-UDP-0891B2)
 ![DNS](https://img.shields.io/badge/Networking-DNS-7C3AED)
-![Status](https://img.shields.io/badge/Lab%20Tests-Successful-15803D)
+![File Transfer](https://img.shields.io/badge/TCP-File%20Transfer-16A34A)
+![VS Code](https://img.shields.io/badge/Editor-VS%20Code-007ACC)
 
-**Practical implementation of computer networking concepts using Python socket programming.**
+**Practical exploration of computer networking through Python socket programming.**
 
 ## 📌 Project Overview
 
-This repository contains Computer Networks laboratory experiments that demonstrate client-server communication, domain name resolution, and connectionless message exchange. Both experiments use Python's built-in `socket` module and were tested locally using Visual Studio Code on macOS.
+This repository brings together three networking laboratory experiments: a DNS client-server simulation, UDP message exchange, and TCP-based file transfer. Each experiment has its own Python client and server, accompanied by execution screenshots. The development environment is Visual Studio Code on macOS.
 
-The project is intended for academic learning and practical understanding of TCP, UDP, and DNS concepts. The DNS experiment is an educational request-response application over TCP, not a full implementation of the standard DNS wire protocol.
+The DNS simulation uses a custom TCP request-response application and the system resolver; it is not an implementation of the standard DNS wire protocol.
 
 ## 🎯 Objectives
 
-- Understand client-server architecture and network communication.
-- Implement TCP and UDP sockets using Python.
-- Demonstrate domain name resolution and IP address retrieval.
-- Understand the difference between connection-oriented and connectionless communication.
-- Test network programs and document their execution results.
+- Implement client-server communication using Python sockets.
+- Compare connection-oriented and connectionless transport protocols.
+- Resolve domain names to IP addresses using the system resolver.
+- Transfer binary files over a TCP connection using a custom message format.
+- Understand IP addresses, ports, socket types, buffering and acknowledgments.
+- Document practical networking experiments and their execution.
 
 ## 🧪 Lab Experiments
 
-| No. | Experiment | Protocol | Port | Execution |
-|---|---|---|---|---|
-| 01 | DNS Client-Server Simulation | TCP | 5000 | Tested successfully |
-| 02 | UDP Client-Server Communication | UDP | 5001 | Tested successfully |
+| No. | Experiment | Transport | Port | Evidence |
+|:---:|---|:---:|:---:|---|
+| 01 | DNS Client-Server Simulation | TCP | 5000 | Execution screenshots |
+| 02 | UDP Client-Server Communication | UDP | 5001 | Execution screenshots |
+| 03 | TCP File Transfer | TCP | 5001 | Execution screenshots |
 
 ## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python 3 | Programming language |
-| `socket` module | Network socket creation and communication |
-| TCP | Connection-oriented transport |
+| `socket` | TCP and UDP network communication |
+| `os` | File validation, metadata and directory management |
+| `struct` | Binary encoding and decoding of file metadata |
+| TCP | Reliable, ordered byte-stream transport |
 | UDP | Connectionless datagram transport |
 | DNS | Domain name resolution |
-| Visual Studio Code | Development environment |
-| macOS | Development and testing platform |
-| GitHub | Source code hosting and documentation |
+| Visual Studio Code | Code editing and terminal execution |
+| macOS | Development environment |
+| GitHub | Source code and documentation hosting |
+
+All imported modules are part of the Python standard library; no third-party packages are required.
 
 ## 📂 Repository Structure
 
 ```text
 Computer-Networks-Lab-Python/
-├── client.py          # DNS client
-├── server.py          # DNS server
-├── udp_client.py      # UDP client
-├── udp_server.py      # UDP server
-├── CLIENT-OUTPUT.png  # DNS client execution
-├── SERVER-OUTPUT.png  # DNS server execution
-├── UDP_CLIENT.png     # UDP client execution
-├── UDP_SERVER.png     # UDP server execution
-└── README.md          # Project documentation
+├── client.py                 # DNS client
+├── server.py                 # DNS server
+├── udp_client.py             # UDP client
+├── udp_server.py             # UDP server
+├── tcp_client.py             # TCP file transfer client
+├── tcp_server.py             # TCP file transfer server
+├── CLIENT-OUTPUT.png         # DNS client screenshot
+├── SERVER-OUTPUT.png         # DNS server screenshot
+├── UDP_CLIENT.png            # UDP client screenshot
+├── UDP_SERVER.png            # UDP server screenshot
+├── TCP_CLIENT_OUTPUT.png     # TCP client screenshot
+├── TCP_SERVER_OUTPUT.png     # TCP server screenshot
+└── README.md                 # Repository documentation
 ```
+
+The TCP server creates a `received_files/` directory at runtime to store incoming files.
 
 ## 🏗️ System Architecture
 
-### Experiment 01 — DNS Client-Server (TCP)
+### Experiment 01 — DNS Client-Server Simulation
 
 ```text
-                  TCP | 127.0.0.1:5000
-
-+----------------+   Domain name    +----------------+
-|  Python Client | ----------------> |  Python Server |
-|   client.py    | <---------------- |   server.py    |
-+----------------+   IP address(es) +----------------+
-        ^                              |        ^
-        |                   DNS lookup |        | Results
-        |                              v        |
-+----------------+                  +----------------+
-|      User      |                  |   System DNS   |
-| Input / Output |                  |    Resolver    |
-+----------------+                  +----------------+
+                         TCP : 5000
++---------------+  Domain name   +---------------+
+|  DNS Client   | -------------> |  DNS Server   |
+|   client.py   | <------------- |   server.py   |
++---------------+  IP addresses  +-------+-------+
+                                         |
+                                         v
+                                 System DNS resolver
 ```
 
-1. The user enters a domain name in the client.
-2. The client establishes a TCP connection and sends the domain name.
-3. The server obtains the corresponding IP addresses through system name resolution.
-4. The server returns the result to the client, which displays it.
+The client sends a domain name to the server. The server uses system name resolution to obtain IP addresses and returns them to the client.
 
-### Experiment 02 — UDP Client-Server
+### Experiment 02 — UDP Client-Server Communication
 
 ```text
-                  UDP | 127.0.0.1:5001
-
-+----------------+   Text datagram  +----------------+
-|   UDP Client   | ----------------> |   UDP Server   |
-| udp_client.py  | <---------------- | udp_server.py  |
-+----------------+   Reply datagram +----------------+
-        ^                                    |
-        |                                    v
-+----------------+                  +----------------+
-|      User      |                  | Display client |
-| Input / Output |                  |    message     |
-+----------------+                  +----------------+
+                         UDP : 5001
++---------------+  Text message  +---------------+
+|  UDP Client   | -------------> |  UDP Server   |
+| udp_client.py | <------------- | udp_server.py |
++---------------+ Acknowledgment +---------------+
 ```
 
-1. The user enters a text message in the UDP client.
-2. The client sends a datagram to the server without establishing a TCP-style connection.
-3. The server receives and displays the message.
-4. The server sends an application-level acknowledgment to the client.
-5. Sending `exit` causes the server to end its receive loop and close its socket.
+The client sends text datagrams without creating a TCP-style connection. The server displays each message and replies with an application-level acknowledgment. Entering `exit` terminates the exchange and stops the server.
+
+### Experiment 03 — TCP File Transfer
+
+```text
+                          TCP : 5001
++---------------+   File metadata   +---------------+
+|  TCP Client   | ----------------> |  TCP Server   |
+| tcp_client.py |   File contents   | tcp_server.py |
+|               | ----------------> |               |
+|               | <---------------- |               |
++---------------+    Confirmation   +-------+-------+
+                                            |
+                                            v
+                                     received_files/
+```
+
+The client accepts a file path and checks that it points to an existing file. It connects to the server, sends the filename and file size, and streams the file contents in blocks of up to 4096 bytes. The server reads the declared number of bytes, saves the file locally and sends a confirmation message after receiving it.
+
+#### File Transfer Protocol
+
+| Order | Field | Size / Format |
+|:---:|---|---|
+| 1 | Filename length | 2-byte unsigned integer, big-endian (`!H`) |
+| 2 | Filename | UTF-8 encoded bytes |
+| 3 | File size | 8-byte unsigned integer, big-endian (`!Q`) |
+| 4 | File contents | Binary data, transmitted in blocks of up to 4096 bytes |
+| 5 | Server confirmation | UTF-8 text returned to the client |
+
+The receiver uses an exact-length read function for metadata and tracks the remaining file bytes to detect an interrupted transfer. It extracts the base filename before saving the file.
 
 ## ⚙️ Network Configuration
 
-| Parameter | DNS Experiment | UDP Experiment |
-|---|---|---|
-| Host address | `127.0.0.1` | `127.0.0.1` |
-| Port | `5000` | `5001` |
-| Transport | TCP | UDP |
-| Address family | `AF_INET` | `AF_INET` |
-| Socket type | `SOCK_STREAM` | `SOCK_DGRAM` |
-| Communication | Connection-oriented | Connectionless |
+| Parameter | DNS Simulation | UDP Communication | TCP File Transfer |
+|---|---|---|---|
+| Client destination | `127.0.0.1` | `127.0.0.1` | `127.0.0.1` |
+| Server bind address | `127.0.0.1` | `127.0.0.1` | `0.0.0.0` |
+| Port | 5000 | 5001 | 5001 |
+| Address family | `AF_INET` | `AF_INET` | `AF_INET` |
+| Socket type | `SOCK_STREAM` | `SOCK_DGRAM` | `SOCK_STREAM` |
+| Transport | TCP | UDP | TCP |
+
+TCP and UDP use separate transport namespaces, so their shared port number 5001 does not itself create a port conflict.
 
 ## 🚀 How to Run
 
 ### Prerequisites
 
-- Python 3 installed on your computer.
-- A terminal or an IDE such as Visual Studio Code.
-- Working system name resolution for the DNS experiment.
+- Python 3 installed.
+- Visual Studio Code or another terminal environment.
+- Working system name resolution for Experiment 01.
 
-Download the repository using **Code → Download ZIP**, extract it, and open the project folder in VS Code. The examples below use macOS/Linux commands. Keep two separate terminals open in the project folder.
+Clone the repository and open the project directory:
 
-### Experiment 01 — DNS Client-Server
+```bash
+git clone https://github.com/ampellisreecharangoud/Computer-Networks-Lab-Python.git
+cd Computer-Networks-Lab-Python
+```
 
-**Terminal 1: Start the server.**
+Alternatively, select **Code → Download ZIP** on GitHub and extract the archive. Open two terminals in the project directory. Start the server first, then its corresponding client.
+
+### Experiment 01 — DNS Client-Server Simulation
+
+**Terminal 1 — Server**
 
 ```bash
 python3 server.py
 ```
 
-**Terminal 2: Start the client.**
+**Terminal 2 — Client**
 
 ```bash
 python3 client.py
 ```
 
-When prompted, enter a domain name:
+Enter a domain such as `google.com`. The client displays the IP addresses returned by the server. Results may vary with the network and resolver. Stop the server with `Ctrl+C` when finished.
 
-```text
-Enter domain name: google.com
-```
+### Experiment 02 — UDP Client-Server Communication
 
-The client displays the IP addresses returned by the server. The exact addresses may vary depending on the DNS resolver, network, and time of the request.
-
-Keep the server running while testing the client. To stop the server after testing, press `Ctrl+C` in its terminal.
-
-### Experiment 02 — UDP Client-Server
-
-**Terminal 1: Start the UDP server.**
+**Terminal 1 — Server**
 
 ```bash
 python3 udp_server.py
 ```
 
-**Terminal 2: Start the UDP client.**
+**Terminal 2 — Client**
 
 ```bash
 python3 udp_client.py
 ```
 
-Enter a message when prompted:
+Enter a message such as `Hello Server`. The client receives the server's response. Enter `exit` to stop the exchange.
 
-```text
-UDP Client Started
-Enter message: Hello Server
-Server: Message received by server
+### Experiment 03 — TCP File Transfer
+
+**Terminal 1 — Server**
+
+```bash
+python3 tcp_server.py
 ```
 
-To stop the server normally, enter `exit` in the client terminal.
+**Terminal 2 — Client**
+
+```bash
+python3 tcp_client.py
+```
+
+Enter the full path of an existing file, for example:
+
+```text
+/Users/yourname/Desktop/sample.txt
+```
+
+Replace the example with your actual file path. When the transfer completes, check the `received_files/` directory in the server's working directory for the received file. The server sends a confirmation to the client. Stop the server using `Ctrl+C`.
+
+For communication between two computers on a trusted local network, change `SERVER_HOST` in `tcp_client.py` to the server computer's IPv4 address. The current implementation is a lab demonstration without authentication or encryption; do not expose it to the public internet. Existing files with the same name may be overwritten.
 
 ## 📸 Execution Screenshots
 
 ### Experiment 01 — DNS Client Output
 
-The client displays the IP addresses resolved for `google.com`.
-
-![DNS client execution output](./CLIENT-OUTPUT.png)
+![DNS Client Output](CLIENT-OUTPUT.png)
 
 ### Experiment 01 — DNS Server Output
 
-The server accepts a TCP connection, receives the domain name, and sends the response.
-
-![DNS server execution output](./SERVER-OUTPUT.png)
+![DNS Server Output](SERVER-OUTPUT.png)
 
 ### Experiment 02 — UDP Client Output
 
-The client sends `Hello Server` and receives the server's acknowledgment.
-
-![UDP client execution output](./UDP_CLIENT.png)
+![UDP Client Output](UDP_CLIENT.png)
 
 ### Experiment 02 — UDP Server Output
 
-The server receives and displays the message sent by the UDP client.
+![UDP Server Output](UDP_SERVER.png)
 
-![UDP server execution output](./UDP_SERVER.png)
+### Experiment 03 — TCP File Transfer Client Output
+
+![TCP File Transfer Client Output](TCP_CLIENT_OUTPUT.png)
+
+### Experiment 03 — TCP File Transfer Server Output
+
+![TCP File Transfer Server Output](TCP_SERVER_OUTPUT.png)
 
 ## 🔍 TCP vs UDP
 
@@ -206,34 +246,37 @@ The server receives and displays the message sent by the UDP client.
 |---|---|---|
 | Connection | Connection-oriented | Connectionless |
 | Data format | Byte stream | Datagrams |
-| Delivery | Reliable, ordered byte stream while the connection remains functional | No delivery or ordering guarantee |
+| Reliability | Reliable, ordered stream while the connection remains functional | No inherent delivery or ordering guarantee |
 | Overhead | Generally higher | Generally lower |
-| Example uses | Web traffic, file transfer | Real-time media, DNS queries |
+| Example applications | Web traffic, file transfer | Real-time media, DNS queries |
+| Repository examples | DNS simulation and file transfer | Text message exchange |
 
-Standard DNS can use UDP or TCP. This repository's DNS simulation uses a custom TCP application, while its separate UDP experiment demonstrates text message exchange.
+Standard DNS supports both UDP and TCP. The DNS experiment here uses a custom TCP-based application.
 
 ## 📚 Learning Outcomes
 
-- Practical knowledge of Python socket programming.
-- Understanding of TCP and UDP transport protocols.
-- Experience with client-server request and response patterns.
-- Understanding of localhost, port numbers, and IP addressing.
-- Familiarity with domain name resolution and network troubleshooting.
-- Experience documenting programming experiments on GitHub.
+- Python socket programming and client-server architecture.
+- Practical differences between TCP and UDP.
+- Domain name resolution and IP addressing.
+- Binary file handling, serialization and buffered data transfer.
+- Application-level confirmation and incomplete-transfer detection.
+- Source code organization and technical documentation on GitHub.
 
 ## 🔮 Future Enhancements
 
-- Add more Computer Networks laboratory experiments.
-- Introduce socket timeouts and additional exception handling.
-- Support concurrent TCP clients.
-- Explore IPv6 and standard DNS message formats.
-- Add automated tests and structured logging.
+- Add further Computer Networks laboratory experiments.
+- Support multiple simultaneous clients.
+- Add transfer progress and speed measurement.
+- Verify received files using checksums.
+- Add timeouts, stronger error handling and automated tests.
+- Introduce authentication, encryption and safer file storage.
+- Explore IPv6 and standard DNS wire-format messages.
 
 ## 👨‍💻 Author
 
 **AMPELLY SRI CHARAN**  
-STUDENT ROLL NUMBER : 25MVCSDR0183
-B.Tech — Computer Science and Engineering (Data Science)  
+**Student Roll Number:** 25MVCSDR0183  
+**B.Tech — Computer Science and Engineering (Data Science)**  
 Aspiring Software Developer
 
 [GitHub Profile](https://github.com/ampellisreecharangoud)
